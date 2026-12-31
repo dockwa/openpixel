@@ -12,6 +12,9 @@ var PIXEL_FUNC_NAME    = process.env.OPIX_PIXEL_FUNC_NAME || 'opix';
 // The remote URL of the pixel.gif file that will be pinged by the browser to send tracking information
 var PIXEL_ENDPOINT     = process.env.OPIX_PIXEL_ENDPOINT || 'https://tracker.example.com/pixel.gif';
 
+// Optional IPv6 only host that gets a copy of every event except pageclose, paired by eid. Leave empty to disable
+var PIXEL_ENDPOINT_IPV6 = process.env.OPIX_PIXEL_ENDPOINT_IPV6 || '';
+
 // The core openpixel.min.js file that the snippet will loaded asynchronously into the browser
 var JS_ENDPOINT        = process.env.OPIX_JS_ENDPOINT || 'https://static.example.com/v1/openpixel.js';
 
@@ -37,6 +40,8 @@ function openpixel() {
     './src/helpers.js',
     './src/browser.js',
     './src/cookie.js',
+    './src/local_storage.js',
+    './src/general_storage.js',
     './src/url.js',
     './src/pixel.js',
     './src/setup.js',
@@ -45,8 +50,8 @@ function openpixel() {
   .pipe(babel())
   .pipe(iife({
     useStrict: false,
-    params: ['window', 'document', 'pixelFunc', 'pixelFuncName', 'pixelEndpoint', 'versionNumber'],
-    args: ['window', 'document', 'window["'+PIXEL_FUNC_NAME+'"]', '"'+PIXEL_FUNC_NAME+'"', '"'+PIXEL_ENDPOINT+'"', VERSION]
+    params: ['window', 'document', 'pixelFunc', 'pixelFuncName', 'pixelEndpoint', 'versionNumber', 'pixelEndpointIpv6'],
+    args: ['window', 'document', 'window["'+PIXEL_FUNC_NAME+'"]', '"'+PIXEL_FUNC_NAME+'"', '"'+PIXEL_ENDPOINT+'"', VERSION, '"'+PIXEL_ENDPOINT_IPV6+'"']
   }))
   .pipe(inject.prepend(HEADER_COMMENT))
   // This will output the non-minified version

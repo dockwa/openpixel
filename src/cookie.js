@@ -7,12 +7,14 @@ var Cookie = {
 
   set(name, value, minutes, path = "/") {
     var expires = "";
+    var host = document.location.hostname;
+    var domain = isNaN(host.substring(host.lastIndexOf('.'))) ? host.substring(host.substring(0, host.lastIndexOf('.')).lastIndexOf('.') + 1) : host;
     if (isset(minutes)) {
       var date = new Date();
       date.setTime(date.getTime()+(minutes*60*1000));
       expires = "; expires="+date.toGMTString();
     }
-    document.cookie = this.prefix() + name + "=" + value + expires + "; path=" + path +"; SameSite=Lax";
+    document.cookie = this.prefix() + name + "=" + value + expires + "; domain=." + domain + "; path=" + path + "; SameSite=Lax";
   },
 
   get(name) {
@@ -39,8 +41,7 @@ var Cookie = {
   //   this.set(name, 1, 10, window.location.pathname);
   // },
 
-  setUtms() {
-    var utmArray = ['utm_source','utm_medium','utm_term','utm_content','utm_campaign'];
+  setUtms(utmArray) {
     var exists = false;
     for (var i = 0, l = utmArray.length; i < l; i++) {
       if (isset(Url.getParameterByName(utmArray[i]))) {
@@ -64,6 +65,33 @@ var Cookie = {
     if (this.exists('utm')) {
       var utms = JSON.parse(this.get('utm'));
       return name in utms ? utms[name] : "";
+    }
+  },
+
+  setFms(fmArray) {
+    var exists = false;
+    for (var i = 0, l = fmArray.length; i < l; i++) {
+      if (isset(Url.getParameterByName(fmArray[i]))) {
+        exists = true;
+        break;
+      }
+    }
+    if (exists) {
+      var val, save = {};
+      for (var i = 0, l = fmArray.length; i < l; i++) {
+        val = Url.getParameterByName(fmArray[i]);
+        if (isset(val)) {
+          save[fmArray[i]] = val;
+        }
+      }
+      this.set('fm', JSON.stringify(save), 2*365*24*60);
+    }
+  },
+
+  getFm(name) {
+    if (this.exists('fm')) {
+      var fms = JSON.parse(this.get('fm'));
+      return name in fms ? fms[name] : "";
     }
   }
 }

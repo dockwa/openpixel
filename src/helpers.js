@@ -7,6 +7,10 @@ var now = function() {
   return 1 * new Date;
 }
 
+var shouldSkipEventTracking = function() {
+  return window.location.hostname === 'gtm-msr.appspot.com';
+}
+
 var guid = function() {
   return Config.version + '-xxxxxxxx-'.replace(/[x]/g, function(c) {
       var r = Math.random()*36|0, v = c == 'x' ? r : (r&0x3|0x8);

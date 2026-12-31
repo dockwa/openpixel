@@ -53,13 +53,25 @@ The `src/snippet.js` file is what is compiled into the `dist/snippet.html` file.
 You may also need to build different versions of openpixel for different environments with custom options.
 Environment variables can be used to configure the build:
 ```
-OPIX_DESTINATION_FOLDER, OPIX_PIXEL_ENDPOINT, OPIX_JS_ENDPOINT, OPIX_VERSIONOPIX_PIXEL_FUNC_NAME, OPIX_VERSION, OPIX_HEADER_COMMENT
+OPIX_DESTINATION_FOLDER, OPIX_PIXEL_ENDPOINT, OPIX_PIXEL_ENDPOINT_IPV6, OPIX_JS_ENDPOINT, OPIX_VERSIONOPIX_PIXEL_FUNC_NAME, OPIX_VERSION, OPIX_HEADER_COMMENT
 ```
 
 You can install openpixel as an npm module `npm i -ED openpixel` and use it from your bash or js code.
 ```
 OPIX_DESTINATION_FOLDER=/home/ubuntu/app/dist OPIX_PIXEL_ENDPOINT=http://localhost:8000/pixel.gif OPIX_JS_ENDPOINT=http://localhost:800/pixel_script.js  OPIX_PIXEL_FUNC_NAME=track-function OPIX_VERSION=1 OPIX_HEADER_COMMENT="// My custom tracker\n" npx gulp --gulpfile ./node_modules/openpixel/gulpfile.js run
 ```
+
+### FeedMob build
+`s3-prod/fmpixel.js` is built from `src/` with:
+```
+OPIX_DESTINATION_FOLDER=./build OPIX_PIXEL_FUNC_NAME=fmpix OPIX_VERSION=1 \
+OPIX_PIXEL_ENDPOINT=https://pixel-api.feedmob.biz/tracker \
+OPIX_PIXEL_ENDPOINT_IPV6=https://pixel-api-ipv6.feedmob.biz/tracker \
+OPIX_HEADER_COMMENT="// Feedmob Tracking Pixel
+" npx gulp openpixel
+cp build/openpixel.js s3-prod/fmpixel.js
+```
+Every event except `pageclose` is also sent to the IPv6 only endpoint with the same `eid`. Leave `OPIX_PIXEL_ENDPOINT_IPV6` empty to turn that off.
 
 ## Tracking Data
 Below is a table that has all of the keys, example values, and details on each value of information that is sent with each beacon on tracking pixel. A beacon might look something like this. Note: every key is always sent regardless of if it has a value so the structure will always be the same.
@@ -72,6 +84,7 @@ https://tracker.example.com/pixel.gif?id=R29X8&uid=1-ovbam3yz-iolwx617&ev=pagelo
 | ------------ | ------------------- | --------------------------------------------------------------- |
 | id           | SJO12ZW             | id for the app/website you are tracking                         |
 | uid          | 1-cwq4oelu-in95g8xy | id of the user                                                  |
+| eid          | 1-k3j9x0ab-mkqn849h | id of the event, the same in the requests to both endpoints     |
 | ev           | pageload            | the event that is being triggered                               |
 | ed           | {'somedata': 123}   | optional event data that can be passed in, string or json string|
 | v            | 1                   | openpixel js version number                                     |

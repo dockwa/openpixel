@@ -1,12 +1,12 @@
 // Feedmob Tracking Pixel
-;(function(window, document, pixelFunc, pixelFuncName, pixelEndpoint, versionNumber) {
+;(function(window, document, pixelFunc, pixelFuncName, pixelEndpoint, versionNumber, pixelEndpointIpv6) {
 "use strict";
 
-function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _classCallCheck(a, o) { if (!{}.isPrototypeOf.call(o.prototype, a)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 var Config = {
   id: '',
@@ -287,6 +287,7 @@ var Pixel = /*#__PURE__*/function () {
     this.event = event;
     this.timestamp = timestamp;
     this.optional = _optionalData(optional);
+    this.eid = guid();
     this.buildParams();
     this.send();
   }
@@ -314,6 +315,10 @@ var Pixel = /*#__PURE__*/function () {
           return GeneralStorage.getUid();
         },
         // user Id
+        eid: function eid() {
+          return _this.eid;
+        },
+        // event Id, the same in the requests to both endpoints
         ev: function ev() {
           return _this.event;
         },
@@ -454,6 +459,19 @@ var Pixel = /*#__PURE__*/function () {
     key: "send",
     value: function send() {
       this.sendImage();
+      this.sendIpv6();
+    }
+
+    // An IPv6 only endpoint gets the same event, so that the server learns both IPs of the visitor.
+    // It fails silently for visitors without IPv6.
+  }, {
+    key: "sendIpv6",
+    value: function sendIpv6() {
+      if (!isset(pixelEndpointIpv6) || this.event == 'pageclose') {
+        return;
+      }
+      this.imgIpv6 = new Image(1, 1);
+      this.imgIpv6.src = this.getSourceUrl(pixelEndpointIpv6);
     }
   }, {
     key: "sendBeacon",
@@ -474,7 +492,8 @@ var Pixel = /*#__PURE__*/function () {
   }, {
     key: "getSourceUrl",
     value: function getSourceUrl() {
-      return "".concat(pixelEndpoint, "?").concat(this.params.join('&'));
+      var endpoint = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : pixelEndpoint;
+      return "".concat(endpoint, "?").concat(this.params.join('&'));
     }
   }]);
 }(); // update the cookie if it exists, if it doesn't, create a new one, lasting 2 years
@@ -536,4 +555,4 @@ window.onload = function () {
     }.bind(aTags[i]));
   }
 };
-}(window, document, window["fmpix"], "fmpix", "https://pixel-api.feedmob.biz/tracker", 1));
+}(window, document, window["fmpix"], "fmpix", "https://pixel-api.feedmob.biz/tracker", 1, "https://pixel-api-ipv6.feedmob.biz/tracker"));
